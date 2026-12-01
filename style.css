@@ -1,0 +1,91 @@
+/* Message Actions — the settings rows and the ☰ menu. Colours follow
+   Yggdrasil's tokens when it is on, otherwise SillyTavern's own. */
+
+#mact-panel,
+#mact-menu {
+  --mact-accent: var(--lrt-accent, var(--SmartThemeQuoteColor, #e09a2b));
+  --mact-text: var(--lrt-text, var(--SmartThemeBodyColor, #ddd));
+  --mact-muted: var(--lrt-muted, color-mix(in srgb, var(--SmartThemeBodyColor, #ddd) 65%, transparent));
+  --mact-surface: var(--lrt-surface, var(--SmartThemeBlurTintColor, #222));
+  --mact-surface-2: var(--lrt-surface-2, color-mix(in srgb, var(--SmartThemeBodyColor, #ddd) 6%, transparent));
+  --mact-line: var(--lrt-line, var(--SmartThemeBorderColor, rgb(255 255 255 / .12)));
+  --mact-line-strong: var(--lrt-line-strong, var(--SmartThemeBorderColor, rgb(255 255 255 / .2)));
+  --mact-radius: var(--lrt-radius, 8px);
+  --mact-radius-lg: var(--lrt-radius-lg, 12px);
+}
+
+/* ---------- settings ---------- */
+#mact-panel .mact-check { margin: 4px 0; }
+#mact-panel .mact-note { margin: 2px 0 8px; font-size: .88em; line-height: 1.45; color: var(--mact-muted); }
+#mact-rows { display: flex; flex-direction: column; gap: 2px; margin: 4px 0; }
+#mact-rows.is-off { opacity: .45; pointer-events: none; }
+#mact-rows .mact-row { display: grid; grid-template-columns: 22px minmax(0, 1fr) minmax(110px, 40%); gap: 8px; align-items: center; min-height: 32px; }
+#mact-rows .mact-row > i { text-align: center; color: var(--mact-muted); }
+#mact-rows .mact-row > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#mact-rows .mact-row select { margin: 0; }
+#mact-panel .mact-buttons { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0 4px; }
+
+/* ---------- the menu ---------- */
+#mact-shade { position: fixed; top: 0; left: 0; z-index: 99990; width: 100vw; height: 100dvh; background: transparent; }
+#mact-shade.is-dim { background: rgb(0 0 0 / .45); }
+#mact-menu {
+  position: fixed;
+  z-index: 99991;
+  color: var(--mact-text);
+  background: var(--mact-surface);
+  border: 1px solid var(--mact-line-strong);
+  border-radius: var(--mact-radius-lg);
+  box-shadow: 0 12px 32px rgb(0 0 0 / .55);
+}
+#mact-menu.is-pop { width: 260px; max-height: 70vh; overflow-y: auto; padding: 6px; }
+#mact-menu .mact-title { padding: 6px 10px 8px; font-size: 11px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--mact-muted); }
+#mact-menu .mact-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  margin: 0;
+  padding: 9px 10px;
+  font: inherit;
+  text-align: left;
+  color: inherit;
+  background: none;
+  border: 0;
+  border-radius: var(--mact-radius);
+  cursor: pointer;
+}
+#mact-menu .mact-item > i { width: 18px; text-align: center; color: var(--mact-muted); }
+#mact-menu .mact-item:is(:hover, :focus-visible) { outline: none; background: var(--mact-surface-2); }
+#mact-menu .mact-text { display: flex; flex-direction: column; min-width: 0; }
+#mact-menu .mact-text > small { font-size: .8em; line-height: 1.3; color: var(--mact-muted); white-space: normal; }
+#mact-menu .mact-item.is-off { opacity: .5; cursor: help; }
+#mact-menu .mact-item.is-off:is(:hover, :focus-visible) { opacity: .75; }
+#mact-menu .mact-sub { padding: 10px 10px 4px; margin-top: 4px; border-top: 1px solid var(--mact-line); font-size: 11px; letter-spacing: .04em; color: var(--mact-muted); }
+#mact-menu.is-sheet .mact-sub { grid-column: 1 / -1; }
+#mact-menu .mact-item:is(:hover, :focus-visible) > i,
+#mact-menu .mact-item.is-on > i { color: var(--mact-accent); }
+
+/* phones: a sheet from the bottom with big two-column targets */
+#mact-menu.is-sheet {
+  left: 0;
+  right: 0;
+  top: 100dvh;
+  translate: 0 -100%;
+  max-height: 70svh;
+  overflow-y: auto;
+  padding: 10px 10px calc(10px + env(safe-area-inset-bottom, 0px));
+  border-radius: var(--mact-radius-lg) var(--mact-radius-lg) 0 0;
+  border-left: 0;
+  border-right: 0;
+  border-bottom: 0;
+  animation: mact-sheet-in .16s ease-out;
+}
+#mact-menu.is-sheet .mact-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
+#mact-menu.is-sheet .mact-item { min-height: 48px; padding: 10px 12px; background: var(--mact-surface-2); border: 1px solid var(--mact-line); }
+#mact-menu.is-sheet .mact-item > span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+@keyframes mact-sheet-in { from { transform: translateY(24px); opacity: 0; } to { transform: none; opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { #mact-menu.is-sheet { animation: none; } }
+
+/* SillyTavern's "…" message button becomes a menu button while switched on */
+html.mact-on #chat .mes .extraMesButtonsHint::before { content: "\f0c9"; }
+html.mact-on #chat .mes .extraMesButtonsHint { justify-content: center; align-items: center; }
