@@ -1,13 +1,13 @@
 {
     "display_name": "Message Actions",
-    "description": "Choose which buttons sit on each message, which go into a ☰ menu and which are hidden. Works with any theme. (Split out of Yggdrasil 3.8; picks up its settings on first run.)",
+    "description": "Choose which buttons sit on each message, which go into a ☰ menu and which are hidden, and the order they appear in. Works with any theme. (Split out of Yggdrasil 3.8; picks up its settings on first run.)",
     "loading_order": 60,
     "requires": [],
     "optional": [],
     "js": "index.js",
     "css": "style.css",
     "author": "Personal",
-    "version": "1.1.0",
+    "version": "1.2.0",
     "license": "MIT",
     "homepage": "",
     "auto_update": false

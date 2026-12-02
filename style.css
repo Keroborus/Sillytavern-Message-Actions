@@ -1,8 +1,9 @@
-/* Message Actions — the settings rows and the ☰ menu. Colours follow
-   Yggdrasil's tokens when it is on, otherwise SillyTavern's own. */
+/* Message Actions — the drawer card, the editor window and the ☰ menu. Laid out like Mode
+   Switcher's; colours follow Yggdrasil's tokens when it is on, otherwise SillyTavern's own. */
 
 #mact-panel,
-#mact-menu {
+#mact-menu,
+.mact-editor {
   --mact-accent: var(--lrt-accent, var(--SmartThemeQuoteColor, #e09a2b));
   --mact-text: var(--lrt-text, var(--SmartThemeBodyColor, #ddd));
   --mact-muted: var(--lrt-muted, color-mix(in srgb, var(--SmartThemeBodyColor, #ddd) 65%, transparent));
@@ -12,20 +13,162 @@
   --mact-line-strong: var(--lrt-line-strong, var(--SmartThemeBorderColor, rgb(255 255 255 / .2)));
   --mact-radius: var(--lrt-radius, 8px);
   --mact-radius-lg: var(--lrt-radius-lg, 12px);
+  --mact-shown: #7fd483;
+  --mact-shown-bg: rgba(76, 175, 80, .22);
+  --mact-menu: var(--mact-accent);
+  --mact-menu-bg: color-mix(in srgb, var(--mact-accent) 22%, transparent);
+  --mact-hidden: #f08a84;
+  --mact-hidden-bg: rgba(229, 83, 75, .22);
 }
 
-/* ---------- settings ---------- */
-#mact-panel .mact-check { margin: 4px 0; }
-#mact-panel .mact-note { margin: 2px 0 8px; font-size: .88em; line-height: 1.45; color: var(--mact-muted); }
-#mact-rows { display: flex; flex-direction: column; gap: 2px; margin: 4px 0; }
-#mact-rows.is-off { opacity: .45; pointer-events: none; }
-#mact-rows .mact-row { display: grid; grid-template-columns: 22px minmax(0, 1fr) minmax(110px, 40%); gap: 8px; align-items: center; min-height: 32px; }
-#mact-rows .mact-row > i { text-align: center; color: var(--mact-muted); }
-#mact-rows .mact-row > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-#mact-rows .mact-row select { margin: 0; }
-#mact-panel .mact-buttons { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0 4px; }
+/* ================= on the message ================= */
+/* "Shown" means on the message: SillyTavern's drawer of extra buttons is opened up into the row
+   (display: contents), so every button is one flex item and CSS order (set in #mact-style) works
+   across all of them. The ☰ (SillyTavern's "…") becomes the menu button. */
+html.mact-on #chat .mes .mes_buttons .extraMesButtons { display: contents !important; }
+html.mact-on #chat .mes .extraMesButtonsHint::before { content: "\f0c9"; }
+html.mact-on #chat .mes .extraMesButtonsHint { justify-content: center; align-items: center; }
 
-/* ---------- the menu ---------- */
+/* ================= drawer card ================= */
+#mact-panel .mact-check { margin: 4px 0 8px; }
+.mact-card {
+  padding: 10px 12px;
+  border: 1px solid var(--mact-line);
+  border-radius: 10px;
+  background-color: var(--black30a, rgb(0 0 0 / .3));
+}
+.mact-card.is-off { opacity: .55; }
+.mact-card-head { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.mact-card-icon { width: 1.3em; text-align: center; font-size: 1.1em; color: var(--mact-accent); }
+.mact-card-name { flex: 1; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.mact-badge {
+  font-size: .75em; padding: 1px 8px; border-radius: 999px; white-space: nowrap;
+  border: 1px solid var(--mact-accent); color: var(--mact-accent);
+}
+.mact-badge.is-off { border-color: var(--mact-line-strong); color: var(--mact-muted); }
+.mact-strip {
+  display: flex; align-items: center; flex-wrap: wrap; gap: 4px;
+  min-height: 34px; margin-top: 8px; padding: 6px 8px;
+  border: 1px solid var(--mact-line); border-radius: 8px;
+  background: var(--mact-surface-2);
+}
+.mact-strip > i {
+  display: inline-grid; place-items: center; width: 26px; height: 24px;
+  border-radius: 6px; font-size: .95em; color: var(--mact-text); opacity: .85;
+}
+.mact-strip > i.mact-strip-menu { color: var(--mact-accent); opacity: 1; background: var(--mact-menu-bg); }
+.mact-strip-empty { font-size: .85em; color: var(--mact-muted); }
+#mact-panel .mact-strip { justify-content: flex-end; }
+.mact-card-line { font-size: .85em; opacity: .75; margin-top: 6px; }
+.mact-card-actions { display: flex; align-items: center; gap: 4px; margin-top: 8px; }
+.mact-card-actions .menu_button { margin: 0; }
+.mact-card-actions .mact-edit { display: flex; align-items: center; gap: 6px; padding: 4px 12px; margin-right: auto; white-space: nowrap; }
+.mact-card-actions .mact-icon-btn { padding: 6px 8px; opacity: .75; }
+#mact-panel .mact-hint { font-size: .82em; opacity: .65; margin: 6px 2px 2px; }
+
+/* ================= editor window ================= */
+.mact-editor { display: flex; flex-direction: column; gap: 12px; text-align: left; color: var(--mact-text); }
+.mact-ed-title { font-size: 1.2em; font-weight: 600; }
+.mact-ed-sub { font-size: .88em; opacity: .7; margin-top: -8px; }
+
+/* live preview: a message with its button row, and the ☰ menu beside it */
+.mact-preview { display: grid; grid-template-columns: minmax(0, 1fr) 220px; gap: 10px; align-items: start; }
+.mact-pv-msg, .mact-pv-menu {
+  padding: 10px 12px; border: 1px solid var(--mact-line); border-radius: 10px; background: var(--black30a, rgb(0 0 0 / .3));
+}
+/* grid items: a long button name mustn't stretch the column */
+.mact-preview > * { min-width: 0; }
+.mact-pv-head { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.mact-pv-name { font-weight: 600; margin-right: auto; }
+.mact-pv-strip { margin: 0; min-height: 0; padding: 2px 4px; border: 0; background: none; }
+.mact-pv-text { height: 8px; margin-top: 10px; border-radius: 4px; background: var(--mact-surface-2); }
+.mact-pv-text.is-short { width: 60%; margin-top: 6px; }
+.mact-pv-menu-title { font-size: .75em; text-transform: uppercase; letter-spacing: .06em; opacity: .6; margin-bottom: 4px; }
+.mact-pv-item { display: flex; align-items: center; gap: 8px; padding: 3px 2px; font-size: .88em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.mact-pv-item > span { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.mact-pv-item > i { width: 1.2em; text-align: center; opacity: .75; }
+.mact-pv-none { font-size: .85em; opacity: .6; }
+
+/* list head: label, filter, search */
+.mact-ed-head { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
+.mact-ed-head > label { margin: 0 auto 0 0 !important; font-size: .85em; opacity: .75; }
+.mact-ed-head .mact-search { width: 200px !important; flex: 0 1 200px; margin: 0; }
+
+/* segmented switches (as Mode Switcher's On / – / Off) */
+.mact-seg {
+  display: inline-flex; flex-shrink: 0; overflow: hidden; user-select: none;
+  border: 1px solid var(--mact-line-strong); border-radius: 7px; font-size: .85em;
+}
+.mact-seg > span { display: inline-flex; align-items: center; gap: 5px; padding: 3px 10px; cursor: pointer; opacity: .6; text-align: center; white-space: nowrap; }
+.mact-seg > span + span { border-left: 1px solid var(--mact-line-strong); }
+.mact-seg > span:hover { opacity: 1; }
+.mact-seg > span > b { font-weight: inherit; }
+.mact-seg > span.is-sel { opacity: 1; background: var(--white20a, rgb(255 255 255 / .12)); }
+.mact-seg > span.is-inline { opacity: 1; background: var(--mact-shown-bg); color: var(--mact-shown); }
+.mact-seg > span.is-menu { opacity: 1; background: var(--mact-menu-bg); color: var(--mact-menu); }
+.mact-seg > span.is-hidden { opacity: 1; background: var(--mact-hidden-bg); color: var(--mact-hidden); }
+
+/* the list */
+.mact-list { max-height: 46vh; overflow-y: auto; border: 1px solid var(--mact-line); border-radius: 8px; }
+.mact-group {
+  position: sticky; top: 0; z-index: 1;
+  display: flex; align-items: center; gap: 8px;
+  padding: 4px 10px; font-size: .75em; text-transform: uppercase; letter-spacing: .06em;
+  background-color: var(--mact-surface); border-bottom: 1px solid var(--mact-line);
+}
+.mact-group > span { opacity: .8; }
+.mact-group > small { margin-left: auto; opacity: .55; letter-spacing: 0; }
+.mact-group[data-g="inline"] > span { color: var(--mact-shown); opacity: 1; }
+.mact-group[data-g="menu"] > span { color: var(--mact-menu); opacity: 1; }
+.mact-group[data-g="hidden"] > span { color: var(--mact-hidden); opacity: 1; }
+.mact-row {
+  display: flex; align-items: center; gap: 10px;
+  padding: 5px 10px; border-bottom: 1px solid var(--mact-line);
+  background: transparent;
+}
+.mact-row:hover { background: var(--mact-surface-2); }
+.mact-row.is-dragging { opacity: .4; }
+.mact-row.drop-before { box-shadow: inset 0 2px 0 var(--mact-accent); }
+.mact-row.drop-after { box-shadow: inset 0 -2px 0 var(--mact-accent); }
+.mact-group.drop-into, .mact-empty.drop-into { outline: 2px dashed var(--mact-accent); outline-offset: -3px; }
+.mact-grip { cursor: grab; opacity: .4; padding: 4px 2px; }
+.mact-row:hover .mact-grip { opacity: .8; }
+.mact-row-icon { width: 1.3em; text-align: center; opacity: .85; }
+.mact-row-text { flex: 1; min-width: 0; }
+.mact-row-name { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.mact-row-sub { font-size: .78em; opacity: .55; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.mact-row[data-k] .mact-row-name { font-weight: 500; }
+.mact-move { display: inline-flex; gap: 2px; }
+.mact-arrow {
+  all: unset; box-sizing: border-box; cursor: pointer;
+  display: inline-grid; place-items: center; width: 24px; height: 24px;
+  border-radius: 6px; opacity: .55; font-size: .85em;
+}
+.mact-arrow:hover, .mact-arrow:focus-visible { opacity: 1; background: var(--mact-surface-2); outline: none; }
+.mact-arrow:focus-visible { box-shadow: 0 0 0 2px var(--mact-accent); }
+.mact-empty { padding: 10px 14px; font-size: .85em; opacity: .6; border-bottom: 1px solid var(--mact-line); }
+
+.mact-tools { display: flex; flex-wrap: wrap; gap: 16px; font-size: .85em; }
+.mact-link { cursor: pointer; opacity: .75; }
+.mact-link:hover { opacity: 1; text-decoration: underline; }
+
+.mact-grid2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px; align-items: center; }
+.mact-field > label { display: block; font-size: .85em; opacity: .75; margin-bottom: 4px; }
+.mact-field-check { margin: 0; font-size: .9em; }
+
+@media (max-width: 700px) {
+  .mact-preview { grid-template-columns: 1fr; }
+  .mact-ed-head .mact-search { flex: 1 1 100%; width: 100% !important; order: 3; }
+  /* phones: the place switch shows icons only, the row wraps under the name */
+  .mact-row { flex-wrap: wrap; row-gap: 6px; }
+  .mact-row-text { flex: 1 1 calc(100% - 140px); }
+  .mact-seg-place { margin-left: auto; }
+  .mact-seg-place > span > b { display: none; }
+  .mact-seg-place > span { padding: 5px 12px; }
+  .mact-arrow { width: 32px; height: 32px; }
+}
+
+/* ================= the ☰ menu ================= */
 #mact-shade { position: fixed; top: 0; left: 0; z-index: 99990; width: 100vw; height: 100dvh; background: transparent; }
 #mact-shade.is-dim { background: rgb(0 0 0 / .45); }
 #mact-menu {
@@ -85,7 +228,3 @@
 #mact-menu.is-sheet .mact-item > span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 @keyframes mact-sheet-in { from { transform: translateY(24px); opacity: 0; } to { transform: none; opacity: 1; } }
 @media (prefers-reduced-motion: reduce) { #mact-menu.is-sheet { animation: none; } }
-
-/* SillyTavern's "…" message button becomes a menu button while switched on */
-html.mact-on #chat .mes .extraMesButtonsHint::before { content: "\f0c9"; }
-html.mact-on #chat .mes .extraMesButtonsHint { justify-content: center; align-items: center; }
